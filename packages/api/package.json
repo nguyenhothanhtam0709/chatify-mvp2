@@ -21,8 +21,8 @@
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
-    "typecheck": "tsc -b --builders 1 --checkers 2",
-    "typecheck:prod": "tsc -p tsconfig.app.json --checkers 2",
+    "typecheck": "tsc -b --noEmit --builders 1 --checkers 2",
+    "typecheck:prod": "tsc -p tsconfig.build.json --noEmit --checkers 2",
     "node_ts": "node --enable-source-maps --import=ttsc/register"
   },
   "dependencies": {

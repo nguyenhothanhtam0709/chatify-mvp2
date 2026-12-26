@@ -1,4 +1,6 @@
 {
   "files": [],
-  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.test.json" }]
+  // ttsc/register runs a file under the first reference that includes it, so
+  // src/ runs with the options it builds with.
+  "references": [{ "path": "./tsconfig.build.json" }, { "path": "./tsconfig.test.json" }]
 }

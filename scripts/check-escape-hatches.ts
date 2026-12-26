@@ -11,15 +11,23 @@
 //   it can claim any type while vite still bundles it),
 // - declaration files outside an allowlist (a .d.ts can redeclare any global,
 //   e.g. process or document, bypassing each tsconfig's explicit lib/types).
-// Helpers under test/ get no exemption here or in .oxlintrc.json, so production
-// code gains nothing by importing them.
+// - test-only files reaching production through a resolved TypeScript import.
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename, join, relative } from 'node:path';
 
 // .scratch and .agents are scanned: they hold markdown only, and code placed
-// there is neither linted nor type-checked. .claude is skipped because it holds
-// git worktrees, full copies of the repo that would report every file twice.
-const IGNORED_DIRS = new Set(['node_modules', '.git', 'dist', 'coverage', '.claude']);
+// there is neither linted nor type-checked. .claude/worktrees is skipped because
+// it holds git worktrees, full copies of the repo that would report every file
+// twice. Skipped by full path, never by name: src/dist/ is still scanned.
+const IGNORED_DIRS = new Set([
+  '.git',
+  'node_modules',
+  '.claude/worktrees',
+  ...['api', 'web'].flatMap((name) =>
+    ['node_modules', 'dist', 'coverage'].map((dir) => `packages/${name}/${dir}`),
+  ),
+]);
 
 const ESCAPE_HATCH = /(eslint|oxlint)-(disable|enable)|@ts-(ignore|expect-error|nocheck)/u;
 
@@ -64,23 +72,28 @@ const JS_FILE = /\.[cm]?jsx?$/u;
 const DECLARATION = /\.d\.[cm]?ts$/u;
 const ALLOWED_DECLARATIONS = new Set<string>([]);
 // Where code may live; tool configs anywhere are covered by ALLOWED_CONFIGS.
-const CODE_HOME = /^(packages\/[^/]+\/(src|test)|scripts)\//u;
+const CODE_HOME =
+  /^(?:packages\/api\/(?:src|test)\/.+\.ts|packages\/web\/(?:src|test)\/.+\.tsx?|scripts\/.+\.ts)$/u;
 // The test token must end the name, so helpers like test-utils.ts are not tests.
 const LOOKS_LIKE_TEST = /(^|[._-])(spec|test)s?\.[cm]?tsx?$/iu;
 // Must stay in sync with the `include` of each vitest config.
 const RUNNABLE_TESTS = [
-  /^packages\/(api|web)\/(src|test)\/.+\.(spec|test)\.tsx?$/u,
+  /^packages\/api\/src\/.+\.spec\.ts$/u,
+  /^packages\/web\/src\/.+\.spec\.tsx?$/u,
   /^packages\/api\/test\/.+\.e2e-spec\.ts$/u,
 ];
+const TEST_DIRECTORY = /^packages\/(api|web)\/test\//u;
+// The config that compiles each package's production code.
+const PRODUCTION_CONFIGS = ['packages/api/tsconfig.build.json', 'packages/web/tsconfig.app.json'];
 
 type Violation = { file: string; line?: number; message: string };
 
 function listFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    if (IGNORED_DIRS.has(entry.name)) {
+    const path = dir === '.' ? entry.name : join(dir, entry.name);
+    if (IGNORED_DIRS.has(path)) {
       return [];
     }
-    const path = dir === '.' ? entry.name : join(dir, entry.name);
     return entry.isDirectory() ? listFiles(path) : [path];
   });
 }
@@ -88,6 +101,25 @@ function listFiles(dir: string): string[] {
 // Only files a vitest config actually runs; helpers under test/ get no exemption.
 function isRunnableTest(file: string): boolean {
   return RUNNABLE_TESTS.some((pattern) => pattern.test(file));
+}
+
+// TypeScript's resolved file list also catches re-exports, literal dynamic
+// imports and path aliases, even when a test is excluded from the production config.
+function findProductionTestImports(config: string): Violation[] {
+  const output = execFileSync(
+    process.execPath,
+    ['node_modules/typescript/bin/tsc', '-p', config, '--listFilesOnly'],
+    { encoding: 'utf8' },
+  );
+
+  return output
+    .split('\n')
+    .map((file) => relative('.', file.trim()))
+    .filter((file) => TEST_DIRECTORY.test(file) || isRunnableTest(file))
+    .map((file) => ({
+      file,
+      message: `test-only file included in production compilation (${config}): run \`tsc -p ${config} --explainFiles\` to find the importer`,
+    }));
 }
 
 function findLines(file: string, pattern: RegExp, message: string): Violation[] {
@@ -119,7 +151,7 @@ const unrunnableTests = codeFiles
   .map((file) => ({
     file,
     message:
-      'no vitest config runs this file: use *.{spec,test}.ts(x) under src/ or test/, or *.e2e-spec.ts under packages/api/test/',
+      'no vitest config runs this file: use *.spec.ts(x) beside the code in src/, or *.e2e-spec.ts under packages/api/test/',
   }));
 
 const strayCode = codeFiles
@@ -127,7 +159,7 @@ const strayCode = codeFiles
   .map((file) => ({
     file,
     message:
-      'code outside packages/*/{src,test}/ or scripts/ is never linted: move it, or allowlist it as a tool config',
+      'code is outside the supported TypeScript paths: use .ts in api/src, api/test or scripts, or .ts(x) in web/src or web/test',
   }));
 
 const jsFiles = files
@@ -154,6 +186,7 @@ const violations: Violation[] = [
   ...strayCode,
   ...jsFiles,
   ...strayDeclarations,
+  ...PRODUCTION_CONFIGS.flatMap((config) => findProductionTestImports(config)),
 ];
 
 for (const { file, line, message } of violations) {

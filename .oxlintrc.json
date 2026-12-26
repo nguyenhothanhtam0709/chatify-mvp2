@@ -231,6 +231,10 @@
                   "@testing-library/*"
                 ],
                 "message": "Test tooling belongs in test files only."
+              },
+              {
+                "regex": "(^|/)test(/|$)|[.-](spec|test)(\\.[cm]?[jt]sx?)?$",
+                "message": "Production code must not import test files or helpers."
               }
             ]
           }
@@ -238,7 +242,8 @@
       }
     },
     {
-      "files": ["**/*.spec.ts", "**/*.e2e-spec.ts", "**/*.test.{ts,tsx}", "**/src/test/**"],
+      // Files under packages/*/test/ sit outside src/, so the root rule already fits them.
+      "files": ["**/*.spec.{ts,tsx}", "**/*.e2e-spec.ts"],
       "rules": {
         // Same paths as the root rule, without the test-tooling patterns.
         "no-restricted-imports": [
@@ -260,7 +265,12 @@
               }
             ]
           }
-        ],
+        ]
+      }
+    },
+    {
+      "files": ["**/*.spec.{ts,tsx}", "**/*.e2e-spec.ts"],
+      "rules": {
         "typescript/no-non-null-assertion": "off",
         "typescript/consistent-type-assertions": "off",
         "max-lines-per-function": "off",

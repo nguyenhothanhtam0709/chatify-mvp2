@@ -1,7 +1,7 @@
+// Shared options only: tsconfig.build.json owns src/, tsconfig.test.json the tests.
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
     // Matches Node 26 (.nvmrc): esnext would accept syntax and APIs the runtime lacks.
     "target": "ES2025",
     "lib": ["ES2025"],
@@ -15,6 +15,5 @@
     // No vitest/globals: production code that calls describe or expect fails here.
     "types": ["node"]
   },
-  "include": ["src", "oxfmt.config.ts"],
-  "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"]
+  "files": []
 }

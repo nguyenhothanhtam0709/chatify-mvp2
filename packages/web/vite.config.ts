@@ -1,6 +1,28 @@
 import babel from '@rolldown/plugin-babel';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import type { Reporter } from 'vitest/node';
+
+// Lint catches .skip and .todo but not skipIf, runIf or ctx.skip(), so a test
+// that never ran fails the run instead of passing as green. A -t filter skips
+// the rest on purpose, so the check stands down then.
+export function failOnSkippedTests(): Reporter {
+  let filtered = false;
+  return {
+    onInit(vitest): void {
+      filtered = vitest.config.testNamePattern !== undefined;
+    },
+    onTestRunEnd(testModules): void {
+      const skipped = testModules.flatMap((testModule) => [
+        ...testModule.children.allTests('skipped'),
+      ]);
+      if (!filtered && skipped.length > 0) {
+        const names = skipped.map((test) => test.fullName).join(', ');
+        throw new Error(`${skipped.length} test(s) did not run: ${names}`);
+      }
+    },
+  };
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -13,13 +35,19 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     maxWorkers: 2,
-    setupFiles: ['./src/test/setup.ts'],
-    include: ['{src,test}/**/*.{spec,test}.{ts,tsx}'],
+    clearMocks: true,
+    restoreMocks: true,
+    setupFiles: ['./test/setup.ts'],
+    include: ['src/**/*.spec.{ts,tsx}'],
+    reporters: ['default', failOnSkippedTests()],
     // Without include, files no test imports are missing from the report
     // instead of showing 0%.
     coverage: {
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.{spec,test}.{ts,tsx}', 'src/test/**'],
+      exclude: ['src/**/*.spec.{ts,tsx}'],
+      // Per file, as in the api. No decorator metadata here, so branches need
+      // not sit lower as they do there.
+      thresholds: { perFile: true, lines: 80, functions: 80, statements: 80, branches: 80 },
     },
   },
 });

@@ -26,7 +26,7 @@
 **/vitest.config*                 @nguyenhothanhtam0709
 **/vitest.workspace*              @nguyenhothanhtam0709
 **/vite.config*                   @nguyenhothanhtam0709
-/packages/web/src/test/setup.ts   @nguyenhothanhtam0709
+/packages/web/test/setup.ts       @nguyenhothanhtam0709
 /packages/api/test/               @nguyenhothanhtam0709
 
 # Reference code agents copy patterns from

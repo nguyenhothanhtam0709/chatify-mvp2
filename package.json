@@ -10,9 +10,9 @@
     "test": "pnpm -r --workspace-concurrency=1 test:cov && pnpm -r --workspace-concurrency=1 --if-present run test:e2e",
     "format": "oxfmt --threads=2 --no-ignore=vcs,cli",
     "format:check": "oxfmt --check --threads=2 --no-ignore=vcs,cli",
-    "typecheck": "pnpm -r --workspace-concurrency=1 typecheck && tsc -p scripts --checkers 2",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm typecheck:prod && pnpm test && pnpm build",
+    "typecheck": "pnpm -r --workspace-concurrency=1 typecheck && tsc -p scripts --noEmit --checkers 2",
     "typecheck:prod": "pnpm -r --workspace-concurrency=1 --if-present run typecheck:prod",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm typecheck:prod && pnpm test && pnpm build",
     "lint:escape-hatches": "node scripts/check-escape-hatches.ts",
     "lint:scripts": "GOMAXPROCS=2 oxlint --type-aware --threads=2 --no-ignore=vcs,cli --deny-warnings --report-unused-disable-directives --tsconfig scripts/tsconfig.json scripts oxfmt.config.ts"
   },

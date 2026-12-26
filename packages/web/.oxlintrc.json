@@ -64,7 +64,7 @@
       }
     },
     {
-      "files": ["**/*.test.{ts,tsx}", "src/test/**"],
+      "files": ["**/*.spec.{ts,tsx}", "test/**"],
       "rules": {
         "no-magic-numbers": "off"
       }
