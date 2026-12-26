@@ -1,6 +1,8 @@
 // Fails when code slips past the gates without touching the shared configs:
-// - code other than runnable tests silencing the linter or the type checker
-//   inline (oxlint has no flag to ignore inline directives),
+// - code silencing the linter or the type checker inline (oxlint has no flag
+//   to ignore inline directives), except a next-line oxlint disable that names
+//   its rules and gives a reason. Tests get no exemption: a file-level lint
+//   disable plus a no-check comment would let a test skip type checking,
 // - tool configs or ignore files outside an allowlist of paths (a nested file
 //   could override the shared rules or hide files from a tool, and a denylist
 //   always misses a variant),
@@ -30,6 +32,24 @@ const IGNORED_DIRS = new Set([
 ]);
 
 const ESCAPE_HATCH = /(eslint|oxlint)-(disable|enable)|@ts-(ignore|expect-error|nocheck)/u;
+// The one escape hatch allowed: a whole-line comment silencing named rules on
+// the next line only, with a reason. Block and file disables stay banned, as
+// do @ts-* comments: the type checker is never silenced. Tests that need
+// invalid input use a type assertion, which their lint override allows.
+// --report-unused-disable-directives fails a disable once it goes stale.
+const JUSTIFIED_DISABLE =
+  /^(?:\/\/|\/\*|\{\/\*)\s*oxlint-(?:disable)-next-line\s+(?<rules>[\w@/-]+(?:\s*,\s*[\w@/-]+)*)\s+--\s+(?<reason>\S.{8,}\S)\s*(?:\*\/\}?)?$/u;
+// Split so this file does not match ESCAPE_HATCH itself.
+const DISABLE_SYNTAX = ['// oxlint', 'disable-next-line <rule> -- <reason>'].join('-');
+// Boundaries no reason can waive: config access, test tooling in production
+// and any. Matched on the bare rule name, so plugin prefixes do not slip past.
+const NON_DISABLABLE = new Set([
+  'no-restricted-imports',
+  'no-restricted-globals',
+  'no-restricted-properties',
+  'no-process-env',
+  'no-explicit-any',
+]);
 
 // Any file a lint, format, type-check or test tool might pick up as config,
 // or that could hide files from one (.gitignore, .eslintignore, .prettierignore...).
@@ -87,6 +107,7 @@ const TEST_DIRECTORY = /^packages\/(api|web)\/test\//u;
 const PRODUCTION_CONFIGS = ['packages/api/tsconfig.build.json', 'packages/web/tsconfig.app.json'];
 
 type Violation = { file: string; line?: number; message: string };
+type Disable = { file: string; line: number; rules: string[]; reason: string };
 
 function listFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -122,20 +143,49 @@ function findProductionTestImports(config: string): Violation[] {
     }));
 }
 
-function findLines(file: string, pattern: RegExp, message: string): Violation[] {
-  return readFileSync(file, 'utf8')
-    .split('\n')
-    .flatMap((text, index) =>
-      pattern.test(text) ? [{ file, line: index + 1, message: `${message}: ${text.trim()}` }] : [],
-    );
-}
-
 const files = listFiles('.');
 const codeFiles = files.filter((file) => ANY_CODE.test(file));
 
-const escapeHatches = codeFiles
-  .filter((file) => !isRunnableTest(file))
-  .flatMap((file) => findLines(file, ESCAPE_HATCH, 'escape hatch not allowed outside tests'));
+function parseDisable(file: string, line: number, text: string): Disable | undefined {
+  const { rules, reason } = JUSTIFIED_DISABLE.exec(text.trim())?.groups ?? {};
+  if (rules === undefined || reason === undefined) {
+    return undefined;
+  }
+  return { file, line, rules: rules.split(/\s*,\s*/u), reason };
+}
+
+function checkEscapeHatches(file: string): { disables: Disable[]; violations: Violation[] } {
+  const disables: Disable[] = [];
+  const violations: Violation[] = [];
+  readFileSync(file, 'utf8')
+    .split('\n')
+    .forEach((text, index) => {
+      if (!ESCAPE_HATCH.test(text)) {
+        return;
+      }
+      const line = index + 1;
+      const disable = parseDisable(file, line, text);
+      const locked = disable?.rules.filter((rule) =>
+        NON_DISABLABLE.has(rule.split('/').at(-1) ?? rule),
+      );
+      if (disable === undefined) {
+        violations.push({
+          file,
+          line,
+          message: `escape hatch must be \`${DISABLE_SYNTAX}\`: ${text.trim()}`,
+        });
+      } else if (locked !== undefined && locked.length > 0) {
+        violations.push({ file, line, message: `rule cannot be disabled: ${locked.join(', ')}` });
+      } else {
+        disables.push(disable);
+      }
+    });
+  return { disables, violations };
+}
+
+const escapeHatchResults = codeFiles.map((file) => checkEscapeHatches(file));
+const escapeHatches = escapeHatchResults.flatMap(({ violations }) => violations);
+const justifiedDisables = escapeHatchResults.flatMap(({ disables }) => disables);
 
 const strayConfigs = files
   .filter((file) => TOOL_CONFIG.some((pattern) => pattern.test(basename(file))))
@@ -189,6 +239,10 @@ const violations: Violation[] = [
   ...PRODUCTION_CONFIGS.flatMap((config) => findProductionTestImports(config)),
 ];
 
+// Listed on every run so each disable stays in view for review.
+for (const { file, line, rules, reason } of justifiedDisables) {
+  console.error(`${file}:${line}: disables ${rules.join(', ')} -- ${reason}`);
+}
 for (const { file, line, message } of violations) {
   console.error(`${line === undefined ? file : `${file}:${line}`}: ${message}`);
 }

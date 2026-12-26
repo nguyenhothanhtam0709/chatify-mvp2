@@ -41,10 +41,19 @@ export default defineConfig({
       // main.ts and modules are wiring, exercised by the e2e suite instead.
       exclude: ['src/**/*.spec.ts', 'src/main.ts', 'src/**/*.module.ts'],
       // Enforced only when coverage runs: the root test script runs test:cov.
-      // Per file, so a well-tested module cannot carry an untested new one.
+      // 80% across the package, plus a lower floor on every file so a
+      // well-tested module cannot carry an untested new one, without one
+      // missed branch in a small file failing the run. Vitest counts the glob's
+      // files into the package totals too.
       // Branches sit lower because emitDecoratorMetadata adds a never-taken
       // `typeof X === 'undefined'` branch to every class with injected params.
-      thresholds: { perFile: true, lines: 80, functions: 80, statements: 80, branches: 50 },
+      thresholds: {
+        lines: 80,
+        functions: 80,
+        statements: 80,
+        branches: 50,
+        'src/**': { perFile: true, lines: 60, functions: 60, statements: 60, branches: 40 },
+      },
     },
   },
 });

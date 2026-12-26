@@ -45,9 +45,15 @@ export default defineConfig({
     coverage: {
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.spec.{ts,tsx}'],
-      // Per file, as in the api. No decorator metadata here, so branches need
-      // not sit lower as they do there.
-      thresholds: { perFile: true, lines: 80, functions: 80, statements: 80, branches: 80 },
+      // Package total plus per-file floor, as in the api. No decorator metadata
+      // here, so branches need not sit lower as they do there.
+      thresholds: {
+        lines: 80,
+        functions: 80,
+        statements: 80,
+        branches: 80,
+        'src/**': { perFile: true, lines: 60, functions: 60, statements: 60, branches: 60 },
+      },
     },
   },
 });

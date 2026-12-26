@@ -24,8 +24,7 @@
       }
     ],
     "unicorn/filename-case": ["error", { "case": "kebabCase" }],
-    "complexity": ["error", 10],
-    "max-lines-per-function": ["error", 50]
+    "complexity": ["error", 10]
   },
   "overrides": [
     {

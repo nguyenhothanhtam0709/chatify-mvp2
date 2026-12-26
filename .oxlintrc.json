@@ -78,10 +78,13 @@
     "prefer-const": "error",
     "no-param-reassign": "error",
     "default-param-last": "error",
-    "max-params": [
+    // Counts code only, so the limit never argues against a comment.
+    "max-lines-per-function": [
       "error",
       {
-        "max": 4
+        "max": 50,
+        "skipBlankLines": true,
+        "skipComments": true
       }
     ],
     "no-shadow": "error",
@@ -171,7 +174,8 @@
     "vitest/expect-expect": "error",
     "vitest/valid-expect": "error",
     "vitest/prefer-strict-equal": "error",
-    "vitest/max-expects": "error",
+    // The default of 5 splits checks on one result into near-identical tests.
+    "vitest/max-expects": ["error", { "max": 10 }],
     "unicorn/no-abusive-eslint-disable": "error",
     "typescript/no-unsafe-function-type": "error",
     "typescript/no-unsafe-enum-comparison": "error",

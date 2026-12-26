@@ -31,8 +31,10 @@
     "react/no-danger": "error",
     "react/jsx-no-useless-fragment": "error",
     "react/self-closing-comp": "error",
-    "react-perf/jsx-no-new-object-as-prop": "error",
-    "react-perf/jsx-no-new-array-as-prop": "error",
+    // Off like the function variant: satisfying them means wrapping every
+    // inline object or array in useMemo, which costs more than it saves.
+    "react-perf/jsx-no-new-object-as-prop": "off",
+    "react-perf/jsx-no-new-array-as-prop": "off",
     "react-perf/jsx-no-new-function-as-prop": "off",
     "jsx-a11y/alt-text": "error",
     "jsx-a11y/anchor-is-valid": "error",
@@ -60,13 +62,20 @@
     {
       "files": ["src/**/*.tsx"],
       "rules": {
-        "unicorn/filename-case": ["error", { "case": "pascalCase", "ignore": ["^main\\.tsx$"] }]
+        "unicorn/filename-case": ["error", { "case": "pascalCase", "ignore": ["^main\\.tsx$"] }],
+        // JSX spends lines on markup, not logic; options replace the root's, so repeat them.
+        "max-lines-per-function": [
+          "error",
+          { "max": 100, "skipBlankLines": true, "skipComments": true }
+        ]
       }
     },
     {
       "files": ["**/*.spec.{ts,tsx}", "test/**"],
       "rules": {
-        "no-magic-numbers": "off"
+        "no-magic-numbers": "off",
+        // The src/**/*.tsx override above re-enables it for spec files.
+        "max-lines-per-function": "off"
       }
     }
   ]
