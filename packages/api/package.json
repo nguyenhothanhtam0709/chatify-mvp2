@@ -1,0 +1,47 @@
+{
+  "name": "api",
+  "version": "0.0.1",
+  "private": true,
+  "description": "",
+  "license": "UNLICENSED",
+  "author": "",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm build:prod",
+    "build:dev": "pnpm build:clean && tsc -p tsconfig.build.json --checkers 2",
+    "build:prod": "pnpm build:clean && tsc -p tsconfig.build.prod.json --checkers 2",
+    "build:clean": "rm -rf dist *.tsbuildinfo",
+    "start": "pnpm node_ts src/main.ts",
+    "start:dev": "pnpm node_ts --watch --watch-path=src src/main.ts",
+    "start:debug": "pnpm node_ts --watch --watch-path=src --inspect src/main.ts",
+    "start:prod": "node --enable-source-maps dist/main.js",
+    "lint": "GOMAXPROCS=2 oxlint --type-aware --threads=2 --no-ignore=vcs,cli --deny-warnings --report-unused-disable-directives src test vitest.config.ts vitest.config.e2e.ts oxfmt.config.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:cov": "vitest run --coverage",
+    "test:debug": "vitest --inspect-brk --no-file-parallelism",
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "typecheck": "tsc -b --builders 1 --checkers 2",
+    "typecheck:prod": "tsc -p tsconfig.app.json --checkers 2",
+    "node_ts": "node --enable-source-maps --import=ttsc/register"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.0.1",
+    "@nestjs/config": "^12.1.2",
+    "@nestjs/core": "^12.0.1",
+    "@nestjs/platform-fastify": "^12.7.6",
+    "fastify": "^5.12.10",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^12.0.1",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "ttsc": "^0.41.2",
+    "typescript": "~7.1.2",
+    "vite": "^8.0.0",
+    "vitest": "^5.1.2"
+  }
+}

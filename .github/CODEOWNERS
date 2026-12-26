@@ -1,0 +1,50 @@
+# Files that define the quality gate. Changing any of them can silence lint,
+# type checks or tests, so they always need an owner's review.
+# Only enforced when branch protection requires "Review from Code Owners".
+
+# This file and CI
+/.github/                         @nguyenhothanhtam0709
+
+# Lint / format: any depth, so a nested config cannot override the shared rules
+**/.oxlintrc*                     @nguyenhothanhtam0709
+**/oxlint.config.*                @nguyenhothanhtam0709
+**/oxfmt.config.*                 @nguyenhothanhtam0709
+**/.oxfmtrc*                      @nguyenhothanhtam0709
+**/.editorconfig                  @nguyenhothanhtam0709
+**/.prettierrc*                   @nguyenhothanhtam0709
+**/prettier.config.*              @nguyenhothanhtam0709
+
+# Ignore files: they can hide files from git, lint and format
+**/.*ignore                       @nguyenhothanhtam0709
+# Can mark files -diff or linguist-generated, collapsing them in PR review
+**/.gitattributes                 @nguyenhothanhtam0709
+
+# Type checking
+**/tsconfig*.json                 @nguyenhothanhtam0709
+
+# Tests: which files run and how
+**/vitest.config*                 @nguyenhothanhtam0709
+**/vitest.workspace*              @nguyenhothanhtam0709
+**/vite.config*                   @nguyenhothanhtam0709
+/packages/web/src/test/setup.ts   @nguyenhothanhtam0709
+/packages/api/test/               @nguyenhothanhtam0709
+
+# Reference code agents copy patterns from
+/packages/api/src/config/         @nguyenhothanhtam0709
+
+# Gate scripts, the scripts that run them, and the toolchain versions
+/scripts/                         @nguyenhothanhtam0709
+**/package.json                   @nguyenhothanhtam0709
+/pnpm-lock.yaml                   @nguyenhothanhtam0709
+/pnpm-workspace.yaml              @nguyenhothanhtam0709
+/.nvmrc                           @nguyenhothanhtam0709
+# Registry, install scripts and engine checks for pnpm
+**/.npmrc                         @nguyenhothanhtam0709
+
+# Agent instructions
+**/AGENTS.md                      @nguyenhothanhtam0709
+**/CLAUDE.md                      @nguyenhothanhtam0709
+/.agents/                         @nguyenhothanhtam0709
+/docs/agents/                     @nguyenhothanhtam0709
+/.claude/                         @nguyenhothanhtam0709
+/.mcp.json                        @nguyenhothanhtam0709

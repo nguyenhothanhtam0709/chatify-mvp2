@@ -1,0 +1,272 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "import", "oxc", "unicorn", "promise", "vitest", "node"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "pedantic": "error",
+    "perf": "error"
+  },
+  "env": {
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/coverage/**",
+    ".scratch/**",
+    ".claude/**",
+    ".agents/**"
+  ],
+  "rules": {
+    // Unusable with classes injected through NestJS DI.
+    "typescript/prefer-readonly-parameter-types": "off",
+    "eqeqeq": "error",
+    "no-console": "error",
+    "no-empty": "error",
+    "node/no-process-env": "error",
+    // process is banned outright, not just process.env: aliases such as
+    // globalThis.process or `import { env } from 'node:process'` slip past
+    // node/no-process-env. globalThis and global are banned too, since
+    // `const g = globalThis; g.process` or Reflect.get(globalThis, 'process')
+    // reach process without naming it. Config goes through ConfigService (api)
+    // or import.meta.env (web).
+    "no-restricted-globals": [
+      "error",
+      { "name": "process", "message": "Read config through ConfigService or import.meta.env." },
+      { "name": "globalThis", "message": "App code has no use for the global object." },
+      { "name": "global", "message": "App code has no use for the global object." }
+    ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "globalThis",
+        "property": "process",
+        "message": "Read config through ConfigService or import.meta.env."
+      },
+      {
+        "object": "global",
+        "property": "process",
+        "message": "Read config through ConfigService or import.meta.env."
+      },
+      {
+        "object": "window",
+        "property": "process",
+        "message": "Read config through ConfigService or import.meta.env."
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "node:process",
+            "message": "Read config through ConfigService or import.meta.env."
+          },
+          { "name": "process", "message": "Read config through ConfigService or import.meta.env." },
+          {
+            "name": "@nestjs/common",
+            "importNames": ["forwardRef"],
+            "message": "No forwardRef: give a shared leaf its own module."
+          }
+        ]
+      }
+    ],
+    "unicorn/no-process-exit": "error",
+    "typescript/promise-function-async": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-param-reassign": "error",
+    "default-param-last": "error",
+    "max-params": [
+      "error",
+      {
+        "max": 4
+      }
+    ],
+    "no-shadow": "error",
+    "prefer-promise-reject-errors": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/ban-ts-comment": [
+      "error",
+      {
+        "ts-ignore": true,
+        "ts-expect-error": true,
+        "ts-nocheck": true,
+        "ts-check": false
+      }
+    ],
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-assertions": [
+      "error",
+      {
+        "assertionStyle": "never"
+      }
+    ],
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "typescript/array-type": [
+      "error",
+      {
+        "default": "array-simple"
+      }
+    ],
+    "typescript/explicit-function-return-type": [
+      "error",
+      {
+        "allowTypedFunctionExpressions": true
+      }
+    ],
+    "typescript/explicit-module-boundary-types": "error",
+    "typescript/no-extraneous-class": [
+      "error",
+      {
+        "allowWithDecorator": true
+      }
+    ],
+    "typescript/no-dynamic-delete": "error",
+    "typescript/no-invalid-void-type": "error",
+    "typescript/unified-signatures": "error",
+    "typescript/prefer-literal-enum-member": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-useless-constructor": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/await-thenable": "error",
+    "typescript/require-await": "error",
+    "typescript/return-await": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/prefer-promise-reject-errors": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/strict-boolean-expressions": "error",
+    "typescript/restrict-template-expressions": "error",
+    "typescript/restrict-plus-operands": "error",
+    "typescript/no-base-to-string": "error",
+    "typescript/prefer-nullish-coalescing": "error",
+    "typescript/prefer-optional-chain": "error",
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      {
+        "considerDefaultExhaustiveForUnions": false
+      }
+    ],
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "promise/no-return-wrap": "error",
+    "promise/no-nesting": "error",
+    "promise/param-names": "error",
+    "promise/no-multiple-resolved": "error",
+    "vitest/no-focused-tests": "error",
+    "vitest/no-disabled-tests": "error",
+    "vitest/no-identical-title": "error",
+    "vitest/expect-expect": "error",
+    "vitest/valid-expect": "error",
+    "vitest/prefer-strict-equal": "error",
+    "vitest/max-expects": "error",
+    "unicorn/no-abusive-eslint-disable": "error",
+    "typescript/no-unsafe-function-type": "error",
+    "typescript/no-unsafe-enum-comparison": "error",
+    "typescript/no-unsafe-type-assertion": "error",
+    "typescript/no-mixed-enums": "error",
+    "typescript/no-unnecessary-type-arguments": "error",
+    "typescript/no-unnecessary-type-parameters": "error",
+    "typescript/no-unnecessary-boolean-literal-compare": "error",
+    "typescript/no-unnecessary-template-expression": "error",
+    "typescript/no-deprecated": "error",
+    "typescript/use-unknown-in-catch-callback-variable": "error",
+    "typescript/no-confusing-non-null-assertion": "error",
+    "typescript/require-array-sort-compare": "error",
+    "typescript/no-misused-spread": "error"
+  },
+  "overrides": [
+    {
+      // Gate scripts report on stderr and set process.exitCode; they never read config.
+      "files": ["scripts/**"],
+      "rules": {
+        "no-console": "off",
+        "no-restricted-globals": "off"
+      }
+    },
+    {
+      "files": ["**/src/**/*.{ts,tsx}"],
+      "rules": {
+        "import/no-default-export": "error",
+        // Test tooling must never reach production code: nothing else catches it
+        // (vite would bundle vitest into the app). Options replace, never merge,
+        // so the paths of the root rule are repeated here and in the test override.
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "node:process",
+                "message": "Read config through ConfigService or import.meta.env."
+              },
+              {
+                "name": "process",
+                "message": "Read config through ConfigService or import.meta.env."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": ["forwardRef"],
+                "message": "No forwardRef: give a shared leaf its own module."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "vitest",
+                  "vitest/*",
+                  "@vitest/*",
+                  "@nestjs/testing",
+                  "@testing-library/*"
+                ],
+                "message": "Test tooling belongs in test files only."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/*.spec.ts", "**/*.e2e-spec.ts", "**/*.test.{ts,tsx}", "**/src/test/**"],
+      "rules": {
+        // Same paths as the root rule, without the test-tooling patterns.
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "node:process",
+                "message": "Read config through ConfigService or import.meta.env."
+              },
+              {
+                "name": "process",
+                "message": "Read config through ConfigService or import.meta.env."
+              },
+              {
+                "name": "@nestjs/common",
+                "importNames": ["forwardRef"],
+                "message": "No forwardRef: give a shared leaf its own module."
+              }
+            ]
+          }
+        ],
+        "typescript/no-non-null-assertion": "off",
+        "typescript/consistent-type-assertions": "off",
+        "max-lines-per-function": "off",
+        "no-magic-numbers": "off",
+        "typescript/no-unsafe-type-assertion": "off"
+      }
+    }
+  ]
+}

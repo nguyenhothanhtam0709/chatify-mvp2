@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+
+# Secrets: only the committed template is allowed
+.env
+.env.*
+!.env.example
+
+.claude/worktrees/

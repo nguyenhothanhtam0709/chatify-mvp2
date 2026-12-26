@@ -1,0 +1,39 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "extends": ["../../.oxlintrc.json"],
+  "env": {
+    "node": true
+  },
+  "rules": {
+    "typescript/explicit-member-accessibility": [
+      "error",
+      {
+        "accessibility": "explicit",
+        "overrides": {
+          "constructors": "no-public"
+        }
+      }
+    ],
+    "typescript/prefer-readonly": "error",
+    "typescript/no-inferrable-types": "error",
+    "typescript/no-empty-function": "error",
+    "no-magic-numbers": [
+      "error",
+      {
+        "ignore": [0, 1, -1]
+      }
+    ],
+    "unicorn/filename-case": ["error", { "case": "kebabCase" }],
+    "complexity": ["error", 10],
+    "max-lines-per-function": ["error", 50]
+  },
+  "overrides": [
+    {
+      "files": ["**/*.spec.ts", "test/**"],
+      "rules": {
+        "no-magic-numbers": "off",
+        "max-lines-per-function": "off"
+      }
+    }
+  ]
+}
